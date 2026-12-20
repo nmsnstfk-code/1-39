@@ -2,22 +2,25 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>見守リサーチ 検索結果</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body { height: 100%; background: #2b2b2b; font-family: "Hiragino Kaku Gothic ProN", "Noto Sans JP", Meiryo, sans-serif; }
-  body { display: flex; align-items: center; justify-content: center; overflow: hidden; }
+  html, body { height: 100%; background: #fff; font-family: "Hiragino Kaku Gothic ProN", "Noto Sans JP", Meiryo, sans-serif; }
+  body { overflow: hidden; }
 
   /* iPhone 7 : 375 x 667 */
   .screen {
-    position: relative; width: 375px; height: 667px; flex: none;
+    position: fixed; inset: 0; width: 100%; height: 100%; height: 100dvh;
     background: #fff; overflow: hidden; display: flex; flex-direction: column;
     user-select: none; transform-origin: center center;
   }
 
   /* 上の時間などが入る部分(白) */
-  .statusbar { height: 20px; background: #fff; flex: none; }
+  .statusbar { height: env(safe-area-inset-top, 0px); background: #fff; flex: none; }
 
   /* ヘッダー */
   .header { height: 58px; background: #ffdf2b; color: #3a2b00; display: flex; align-items: center; padding: 0 12px; gap: 10px;  text-shadow: none; box-shadow: none; }
@@ -105,7 +108,7 @@
   .copyright { position: absolute; left: 56px; bottom: 6px; font-size: 8px; color: #777; z-index: 5; }
 
   /* 下のタブ */
-  .tabs { height: 52px; display: flex; background: #fff; border-top: 1px solid #efe08a; }
+  .tabs { height: calc(52px + env(safe-area-inset-bottom, 0px)); padding-bottom: env(safe-area-inset-bottom, 0px); display: flex; background: #fff; border-top: 1px solid #efe08a; }
   .tab { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 10px; color: #a89f6a; }
   .tab svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   .tab.on { color: #7a6500; font-weight: bold; box-shadow: inset 0 3px 0 #ffd500; }
@@ -400,11 +403,12 @@ document.addEventListener('keydown', e => {
 
 // 小さいウィンドウでは全体を縮小
 const fit = () => {
-  fitScale = Math.min(1, window.innerHeight / 667, window.innerWidth / 375);
-  document.getElementById('screen').style.transform = `scale(${fitScale})`;
+  fitScale = 1;
+  z = Math.max(z, minZ());
+  render();
 };
 window.addEventListener('resize', fit);
-fit();
+
 
 // 最初の表示:優斗のいる公園が画面の少し下寄りの中心にくるように
 z = Math.max(z, minZ());
