@@ -50,6 +50,8 @@
 
   .ico { position: absolute; pointer-events: none; }
   .ico svg { width: 100%; height: 100%; display: block; }
+  .ed { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+  .ed[contenteditable="true"] { -webkit-user-select: text; user-select: text; }
   .lbl { position: absolute; left: 0; top: 0; transform: translate(-50%, -50%) rotate(var(--r, 0deg)); white-space: nowrap; line-height: 1.2;
     font-size: clamp(8px, calc(15px * var(--z, 1)), 17px); color: #4a4a4a;
     text-shadow: 0 0 2px #fbf5e8, 0 0 2px #fbf5e8, 0 0 3px #fbf5e8, 0 0 4px #fbf5e8; }
@@ -385,15 +387,34 @@ mapEl.addEventListener('pointercancel', endPtr);
 // =====================================================
 //  右クリックで編集
 // =====================================================
-document.addEventListener('contextmenu', e => {
-  const t = e.target.closest('.ed');
-  if (!t) return;
-  e.preventDefault();
+let lastType = 'mouse';
+const startEdit = t => {
   t.contentEditable = 'true';
   t.focus();
   const r = document.createRange(); r.selectNodeContents(t);
   const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+};
+document.addEventListener('contextmenu', e => {
+  const t = e.target.closest('.ed');
+  if (!t) return;
+  e.preventDefault();                                   // 長押しで出るメニューは出さない
+  if (lastType === 'mouse') startEdit(t);               // 右クリックはパソコンだけ。スマホは3秒長押し
 });
+
+// スマホ:文字を3秒長押しで編集
+let lp = null;
+const lpClear = () => { if (lp) { clearTimeout(lp.timer); lp = null; } };
+document.addEventListener('pointerdown', e => {
+  lastType = e.pointerType;
+  lpClear();
+  const t = e.target.closest('.ed');
+  if (!t || t.isContentEditable || e.pointerType === 'mouse') return;
+  lp = { x: e.clientX, y: e.clientY, timer: setTimeout(() => { lp = null; if (navigator.vibrate) navigator.vibrate(30); startEdit(t); }, 3000) };
+}, true);
+document.addEventListener('pointermove', e => {
+  if (lp && Math.hypot(e.clientX - lp.x, e.clientY - lp.y) > 12) lpClear();
+}, true);
+['pointerup', 'pointercancel'].forEach(n => document.addEventListener(n, lpClear, true));
 document.addEventListener('focusout', e => {
   if (e.target.classList && e.target.classList.contains('ed')) e.target.removeAttribute('contenteditable');
 });
